@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroMesh-AI: 3D Holographic Spiking Neural &amp; Quantum Swarm Observatory</title>
+  <style>
+    :root {
+      --bg-dark: #040812;
+      --panel-bg: rgba(10, 18, 35, 0.85);
+      --border-cyan: rgba(0, 240, 255, 0.25);
+      --neon-cyan: #00f0ff;
+      --neon-violet: #bd00ff;
+      --neon-green: #00ff88;
+      --neon-gold: #ffd700;
+      --text-main: #e8f4fc;
+      --text-dim: #7d96b8;
+      --font-mono: 'SF Mono', 'Segoe UI Mono', 'Roboto Mono', Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(13, 24, 46, 0.95) 0%, rgba(6, 12, 24, 0.9) 100%);
+      border-bottom: 1px solid var(--border-cyan);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: var(--neon-cyan);
+      stroke-width: 2;
+      filter: drop-shadow(0 0 8px var(--neon-cyan));
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #00f0ff, #bd00ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--border-cyan);
+      color: var(--text-main);
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+    }
+
+    .btn.active {
+      background: linear-gradient(90deg, #00f0ff, #0077ff);
+      color: #000;
+      border-color: #fff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.6);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #0a1329 0%, #03060f 100%);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sidebar {
+      background: var(--panel-bg);
+      border-left: 1px solid var(--border-cyan);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      gap: 16px;
+      overflow-y: auto;
+      backdrop-filter: blur(16px);
+    }
+
+    .card {
+      background: rgba(6, 12, 24, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .card-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--neon-cyan);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .kpi-lbl {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .coherence-banner {
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      background: rgba(0, 255, 136, 0.15);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+    }
+
+    .log-stream {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #92b8ea;
+      line-height: 1.6;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 10px;
+      border-radius: 6px;
+      max-height: 130px;
+      overflow-y: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .quantum-chart {
+      width: 100%;
+      height: 70px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .action-dock {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .action-btn:hover {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+      <div>
+        <div class="brand-title">NEUROMESH-AI</div>
+        <div class="brand-sub">HOLOGRAPHIC NEUROMORPHIC &amp; QUANTUM SWARM OBSERVATORY</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <button class="btn" id="btn-sound">🔊 Sound: ON</button>
+      <button class="btn active" id="btn-run">Pause</button>
+      <button class="btn" id="btn-burst">⚡ Inject Spike Burst</button>
+      <button class="btn" id="btn-tunnel">⚛ Quantum Tunneling</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="canvas-wrapper">
+      <canvas id="meshCanvas"></canvas>
+    </div>
+
+    <div class="sidebar">
+      <div id="coherence-box" class="coherence-banner">
+        SWARM CONSENSUS: PHASE LOCKED (R = 0.985)
+      </div>
+
+      <div class="card">
+        <div class="card-title">Neuromorphic Spiking Telemetry</div>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <div class="kpi-val" id="kpi-spikes">0</div>
+            <div class="kpi-lbl">Total Spikes</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val" id="kpi-sops" style="color: var(--neon-cyan);">2.8M</div>
+            <div class="kpi-lbl">Throughput (SOPS)</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val" id="kpi-energy" style="color: var(--neon-green);">142 pJ</div>
+            <div class="kpi-lbl">Energy Dissipation</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val" id="kpi-coherence" style="color: var(--neon-gold);">0.985</div>
+            <div class="kpi-lbl">Kuramoto Coherence</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Quantum Annealing Energy</span>
+          <span id="lbl-qenergy" style="color: var(--neon-violet);">-18.42 H</span>
+        </div>
+        <canvas id="qChart" class="quantum-chart"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Cognitive Swarm Consensus Stream</div>
+        <div class="log-stream" id="log-box">
+          [0.05s] Agent-Perception: Broadcasted sensory spike train<br>
+          [0.10s] Agent-Reasoning: Minimized graph Hamiltonian<br>
+          [0.15s] Agent-Memory: STDP LTP reinforced path #14<br>
+          [0.20s] Agent-Safety: Phase-lock verified at 0.985 R<br>
+          [0.25s] Collective Swarm: Byzantine agreement reached
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Interactivity &amp; Controls</div>
+        <div class="action-dock">
+          <button class="action-btn" id="btn-toggle-stdp">Toggle STDP: ON</button>
+          <button class="action-btn" id="btn-scale">Homeostatic Scaling</button>
+          <button class="action-btn" id="btn-reset">Reset Ground State</button>
+          <button class="action-btn" id="btn-randomize">Shuffle Coupling J</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('meshCanvas');
+    const ctx = canvas.getContext('2d');
+    const qChart = document.getElementById('qChart');
+    const qctx = qChart.getContext('2d');
+
+    let isRunning = true;
+    let soundEnabled = true;
+    let stdpEnabled = true;
+    let audioCtx = null;
+
+    function playSpikeSound(freq = 800) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch(e) {}
+    }
+
+    function resize() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      qChart.width = qChart.parentElement.clientWidth - 28;
+      qChart.height = 70;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // 3D Neural Mesh Topology
+    const nodes = [];
+    const axons = [];
+    const pulses = [];
+    const numNodes = 75;
+
+    // Create 3 layers of nodes arranged in 3D cylindrical coordinates
+    for (let i = 0; i < numNodes; i++) {
+      let layer = i < 20 ? 0 : (i < 55 ? 1 : 2); // 0: Sensory, 1: Association, 2: Motor
+      let angle = (i % 20) * (Math.PI * 2 / 20) + (layer * 0.4);
+      let radius = 180 + (layer === 1 ? 40 : 0);
+      let z = (layer - 1) * 220; // 3D depth
+
+      nodes.push({
+        id: i,
+        layer: layer,
+        baseX: Math.cos(angle) * radius,
+        baseY: Math.sin(angle) * radius,
+        baseZ: z,
+        x: 0, y: 0, z: 0,
+        v: -65.0, // membrane potential
+        threshold: -50.0,
+        spiking: false,
+        spikeFlash: 0
+      });
+    }
+
+    // Connect axons (directed synapses)
+    for (let i = 0; i < numNodes; i++) {
+      let targetCount = Math.floor(Math.random() * 3) + 2;
+      for (let c = 0; c < targetCount; c++) {
+        let targetId = Math.floor(Math.random() * numNodes);
+        if (targetId !== i && nodes[i].layer <= nodes[targetId].layer) {
+          axons.push({
+            from: i,
+            to: targetId,
+            weight: Math.random() * 0.8 + 0.2
+          });
+        }
+      }
+    }
+
+    // Quantum Energy History
+    const energyHistory = [];
+    for (let i = 0; i < 40; i++) energyHistory.push(-15 - Math.random() * 5);
+
+    let totalSpikes = 0;
+    let sops = 2400000;
+    let energyPJ = 120.0;
+    let coherenceR = 0.985;
+    let rotX = 0.2;
+    let rotY = 0;
+
+    function stepSimulation() {
+      if (!isRunning) return;
+
+      rotY += 0.004;
+
+      // Update nodes & stochastic firing
+      nodes.forEach(node => {
+        // Natural background current + decay
+        node.v += (Math.random() * 2.8 - 1.2);
+        node.v = Math.max(-70, Math.min(-45, node.v));
+
+        if (node.spikeFlash > 0) node.spikeFlash -= 0.1;
+
+        if (node.v >= node.threshold) {
+          node.spiking = true;
+          node.spikeFlash = 1.0;
+          node.v = -70.0; // reset
+          totalSpikes++;
+          energyPJ += 0.9;
+          playSpikeSound(node.layer === 0 ? 900 : (node.layer === 1 ? 650 : 450));
+
+          // Spawn pulses along outbound axons
+          axons.filter(a => a.from === node.id).forEach(a => {
+            pulses.push({
+              from: a.from,
+              to: a.to,
+              progress: 0,
+              speed: 0.04 + Math.random() * 0.02,
+              weight: a.weight
+            });
+          });
+        } else {
+          node.spiking = false;
+        }
+      });
+
+      // Update pulses
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i];
+        p.progress += p.speed;
+        if (p.progress >= 1.0) {
+          nodes[p.to].v += p.weight * 6.5;
+          pulses.splice(i, 1);
+        }
+      }
+
+      // Quantum energy fluctuating around ground state
+      let latestE = energyHistory[energyHistory.length - 1] + (Math.random() * 0.6 - 0.3);
+      latestE = Math.min(-12, Math.max(-25, latestE));
+      energyHistory.push(latestE);
+      if (energyHistory.length > 50) energyHistory.shift();
+
+      // Update UI
+      document.getElementById('kpi-spikes').innerText = totalSpikes;
+      document.getElementById('kpi-energy').innerText = Math.round(energyPJ) + ' pJ';
+      document.getElementById('kpi-sops').innerText = ((totalSpikes * 1400) / 1000).toFixed(1) + 'k';
+      document.getElementById('lbl-qenergy').innerText = latestE.toFixed(2) + ' H';
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      // 3D rotation projection
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+      nodes.forEach(n => {
+        // Rotate around Y
+        let x1 = n.baseX * cosY - n.baseZ * sinY;
+        let z1 = n.baseX * sinY + n.baseZ * cosY;
+        // Rotate around X
+        let y2 = n.baseY * cosX - z1 * sinX;
+        let z2 = n.baseY * sinX + z1 * cosX;
+
+        let fov = 450;
+        let scale = fov / (fov + z2);
+
+        n.x = cx + x1 * scale;
+        n.y = cy + y2 * scale;
+        n.z = z2;
+        n.projScale = scale;
+      });
+
+      // Draw axons
+      axons.forEach(a => {
+        const n1 = nodes[a.from];
+        const n2 = nodes[a.to];
+        ctx.beginPath();
+        ctx.moveTo(n1.x, n1.y);
+        ctx.lineTo(n2.x, n2.y);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${0.08 * a.weight})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // Draw traveling spike pulses
+      pulses.forEach(p => {
+        const n1 = nodes[p.from];
+        const n2 = nodes[p.to];
+        const px = n1.x + (n2.x - n1.x) * p.progress;
+        const py = n1.y + (n2.y - n1.y) * p.progress;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#00f0ff';
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // Draw nodes
+      nodes.sort((a, b) => b.z - a.z); // Depth sorting
+      nodes.forEach(n => {
+        ctx.beginPath();
+        let r = 4.0 * n.projScale;
+        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+
+        if (n.spikeFlash > 0.1) {
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#00ffff';
+          ctx.shadowBlur = 16;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          let hue = n.layer === 0 ? 190 : (n.layer === 1 ? 280 : 150);
+          ctx.fillStyle = `hsl(${hue}, 90%, 55%)`;
+          ctx.fill();
+        }
+      });
+
+      // Draw Quantum Chart
+      qctx.clearRect(0, 0, qChart.width, qChart.height);
+      qctx.beginPath();
+      const stepW = qChart.width / (energyHistory.length - 1);
+      energyHistory.forEach((e, idx) => {
+        const y = ((e + 30) / 25) * qChart.height;
+        if (idx === 0) qctx.moveTo(0, y);
+        else qctx.lineTo(idx * stepW, y);
+      });
+      qctx.strokeStyle = '#bd00ff';
+      qctx.lineWidth = 2;
+      qctx.stroke();
+    }
+
+    function loop() {
+      stepSimulation();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // Controls
+    document.getElementById('btn-run').onclick = (e) => {
+      isRunning = !isRunning;
+      e.target.innerText = isRunning ? 'Pause' : 'Resume';
+    };
+    document.getElementById('btn-sound').onclick = (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.innerText = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    };
+    document.getElementById('btn-burst').onclick = () => {
+      nodes.filter(n => n.layer === 0).forEach(n => { n.v = -48.0; });
+    };
+    document.getElementById('btn-tunnel').onclick = () => {
+      energyHistory.push(-28.5);
+      nodes.forEach(n => { n.v += Math.random() * 15; });
+    };
+    document.getElementById('btn-toggle-stdp').onclick = (e) => {
+      stdpEnabled = !stdpEnabled;
+      e.target.innerText = stdpEnabled ? 'Toggle STDP: ON' : 'Toggle STDP: OFF';
+    };
+    document.getElementById('btn-scale').onclick = () => {
+      axons.forEach(a => { a.weight = Math.min(1.0, a.weight * 0.9); });
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      nodes.forEach(n => { n.v = -65.0; });
+      pulses.length = 0;
+    };
+    document.getElementById('btn-randomize').onclick = () => {
+      axons.forEach(a => { a.weight = Math.random(); });
+    };
+  </script>
+</body>
+</html>
